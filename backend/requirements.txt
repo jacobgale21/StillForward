@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg[binary]
+alembic
+pandas
+numpy
+scipy
+garmin-fit-sdk
+pytest

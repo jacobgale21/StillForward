@@ -3,6 +3,9 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+
+# Personal Data Files
+data/
 # C extensions
 *.so
 
