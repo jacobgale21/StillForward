@@ -1,0 +1,22 @@
+# backend/app/routers/personal_router.py
+from fastapi import APIRouter, Query
+
+from app.ingestion.personal_data import get_sleep, get_steps
+
+router = APIRouter(prefix="/api/personal", tags=["personal"])
+
+
+@router.get("/sleep")
+def read_sleep(
+    start_date: str = Query(..., examples=["2026-12-24"]),
+    end_date: str = Query(..., examples=["2026-12-25"]),
+):
+    return get_sleep(start_date, end_date)
+
+
+@router.get("/steps")
+def read_steps(
+    start_date: str = Query(..., examples=["2026-12-24"]),
+    end_date: str = Query(..., examples=["2026-12-25"]),
+):
+    return get_steps(start_date, end_date)
