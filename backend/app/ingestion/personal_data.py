@@ -19,3 +19,7 @@ def get_sleep(start_date: str, end_date: str):
 def get_steps(start_date: str, end_date: str):
     with get_garmin_client() as client:
         return client.get_daily_steps(start_date, end_date)
+
+def get_summary(start_date: str, end_date: str):
+    with get_garmin_client() as client:
+        return client.get_daily_summaries(start_date, end_date)

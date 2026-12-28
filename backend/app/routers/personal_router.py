@@ -20,3 +20,10 @@ def read_steps(
     end_date: str = Query(..., examples=["2026-12-25"]),
 ):
     return get_steps(start_date, end_date)
+
+@router.get("/summary")
+def read_summary(
+    start_date: str = Query(..., examples=["2026-12-24"]),
+    end_date: str = Query(..., examples=["2026-12-25"]),
+):
+    return get_summary(start_date, end_date)

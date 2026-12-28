@@ -1,104 +1,221 @@
-import { useEffect, useState } from "react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { getWalkData, type WalkData } from "../src/api.ts";
-import "./HomePage.css";
+import { Link } from "react-router";
+import MetricCard from "../src/components/MetricCard.tsx";
+import PageIntro from "../src/components/PageIntro.tsx";
+import StepsChart from "../src/components/StepsChart.tsx";
+import { useStepRange, useTodaySteps } from "../src/hooks/useSteps.ts";
+import { useAppOutlet } from "../src/layout/outlet.ts";
+import { useState } from "react";
 
 export default function HomePage() {
-  const [steps, setSteps] = useState<WalkData[]>([]);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    getWalkData()
-      .then(setSteps)
-      .catch(() => setError("Could not load today's steps."));
-  }, []);
-
-  const today = steps[0];
-  const todaySteps = today?.totalSteps ?? 0;
-  const stepGoal = today?.stepGoal;
+  const { openLog } = useAppOutlet();
+  const { todaySteps, error, loading } = useTodaySteps();
+  const [range, setRange] = useState(7);
+  const [metric, setMetric] = useState("steps");
+  const history = useStepRange(range);
 
   return (
-    <main className="home">
-      <section className="hero-panel">
-        <p className="eyebrow">StillForward</p>
-        <h1>See how daily patterns line up with neurological symptoms.</h1>
-        <p className="lede">
-          Track chronic migraine, NDPH, and related conditions alongside Garmin
-          activity, sleep, and recovery data.
-        </p>
+    <>
+      <PageIntro
+        title="Your health, in perspective."
+        subtitle="Bring your symptoms, sleep, and daily activity together."
+        action={
+          <button
+            type="button"
+            className="rounded-[10px] bg-[var(--deep)] px-4 py-2.5 text-[13px] font-[650] text-white"
+            onClick={openLog}
+          >
+            ＋ Log symptoms
+          </button>
+        }
+      />
+
+      <section className="hero-panel relative mb-5 flex flex-col items-start justify-between gap-4 overflow-hidden rounded-[18px] bg-[var(--deep)] px-7 py-6 text-white min-[511px]:flex-row min-[511px]:items-center">
+        <div>
+          <h2 className="text-2xl leading-tight font-[580]">Every day is part of your journey.</h2>
+          <p className="mt-1.5 max-w-[610px] text-[13px] text-[#d9e9df]">
+            Notice changes in how you feel and what you can do — not just the absence of pain.
+          </p>
+        </div>
+        <Link
+          to="/timeline"
+          className="rounded-[10px] bg-[#f4f8f3] px-4 py-2.5 text-[13px] font-[650] text-[var(--deep)]"
+        >
+          Explore your timeline →
+        </Link>
       </section>
 
-      <section className="stat-grid">
-        <article className="stat-card">
-          <p className="stat-label">Steps today</p>
-          <p className="stat-value">{todaySteps.toLocaleString()}</p>
-          {stepGoal ? (
-            <p className="stat-meta">Goal: {stepGoal.toLocaleString()}</p>
-          ) : null}
-        </article>
-        <article className="stat-card">
-          <p className="stat-label">Symptom log</p>
-          <p className="stat-value">Ready</p>
-          <p className="stat-meta">
-            Record headache, aura, sleep, and triggers
+      <div className="mb-5 grid grid-cols-2 gap-3.5 min-[901px]:grid-cols-4">
+        <MetricCard
+          label="Headache severity"
+          value={
+            <>
+              —<small className="text-[15px] font-[550] tracking-normal text-[var(--muted)]"> / 10</small>
+            </>
+          }
+          foot={<span className="font-[650] text-[#745c75]">Placeholder until check-ins are saved</span>}
+          icon="◉"
+          tone="plum"
+        />
+        <MetricCard
+          label="Sleep duration"
+          value="—"
+          foot="Last night · score pending"
+          icon="☾"
+        />
+        <MetricCard
+          label="Overnight HRV"
+          value={
+            <>
+              —<small className="text-[15px] font-[550] tracking-normal text-[var(--muted)]"> ms</small>
+            </>
+          }
+          foot="Personal average pending"
+          icon="∿"
+        />
+        <MetricCard
+          label="Steps today"
+          value={loading ? "…" : todaySteps === null ? "—" : todaySteps.toLocaleString()}
+          foot={error ?? "Recorded activity, not a target"}
+          icon="↗"
+          tone="gold"
+        />
+      </div>
+
+      <div className="mb-4 grid gap-4 min-[901px]:grid-cols-[minmax(0,1.8fr)_minmax(250px,1fr)]">
+        <article className="rounded-[18px] border border-[var(--line)] bg-white p-5 shadow-[var(--shadow)]">
+          <div className="mb-3.5 flex items-start justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-[680]">How activity and symptoms line up</h2>
+              <p className="mt-1 text-xs text-[var(--muted)]">
+                Daily steps are live. Headache severity stays blank until check-ins are stored.
+              </p>
+            </div>
+            <Link to="/timeline" className="text-[13px] font-[650] text-[var(--green)]">
+              View timeline →
+            </Link>
+          </div>
+          <div className="my-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap gap-1.5">
+              {[7, 14, 30].map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-[650] ${
+                    range === value
+                      ? "border-[#cfdfd3] bg-[var(--sage)] text-[var(--deep)]"
+                      : "border-[var(--line)] bg-white text-[var(--muted)]"
+                  }`}
+                  onClick={() => setRange(value)}
+                >
+                  {value} days
+                </button>
+              ))}
+            </div>
+            <select
+              className="h-8 rounded-lg border border-[var(--line)] bg-white px-2 text-xs"
+              value={metric}
+              onChange={(event) => setMetric(event.target.value)}
+              aria-label="Compare metric"
+            >
+              <option value="sleep">Sleep duration</option>
+              <option value="hrv">Overnight HRV</option>
+              <option value="steps">Daily steps</option>
+            </select>
+          </div>
+          {metric === "steps" ? (
+            <StepsChart steps={history.steps} loading={history.loading} />
+          ) : (
+            <div className="grid h-[220px] place-items-center rounded-xl border border-dashed border-[var(--line)] text-sm text-[var(--muted)]">
+              {metric === "sleep" ? "Sleep duration" : "Overnight HRV"} is not connected yet.
+            </div>
+          )}
+          {history.error ? <p className="mt-2 text-xs text-[var(--muted)]">{history.error}</p> : null}
+          <p className="mt-2.5 border-t border-[#e9eee9] pt-2.5 text-[11px] text-[var(--muted)]">
+            Patterns are exploratory. An association does not establish that sleep or activity caused a symptom change.
           </p>
         </article>
-        <article className="stat-card">
-          <p className="stat-label">Pattern view</p>
-          <p className="stat-value">Coming soon</p>
-          <p className="stat-meta">Compare symptoms with Garmin trends</p>
+
+        <article className="rounded-[18px] border border-[var(--line)] bg-white p-5 shadow-[var(--shadow)]">
+          <div className="mb-3.5 flex items-start justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-[680]">Recent check-ins</h2>
+              <p className="mt-1 text-xs text-[var(--muted)]">Your symptoms, in your own words.</p>
+            </div>
+            <Link to="/journal" className="text-[13px] font-[650] text-[var(--green)]">
+              View all
+            </Link>
+          </div>
+          <div className="rounded-xl border border-dashed border-[var(--line)] px-4 py-8 text-center text-sm text-[var(--muted)]">
+            No check-ins yet.
+          </div>
+          <button
+            type="button"
+            className="mt-3 w-full rounded-[10px] border border-[var(--line)] bg-white px-4 py-2.5 text-[13px] font-[650] text-[var(--deep)]"
+            onClick={openLog}
+          >
+            ＋ Add a check-in
+          </button>
+          <div className="mt-3 rounded-[13px] border border-[#d9e7db] bg-[#eff5ef] px-3 py-3">
+            <strong className="text-xs text-[var(--deep)]">Progress is more than a number.</strong>
+            <p className="mt-1 text-[11px] leading-relaxed text-[#526e59]">
+              Track how your day went alongside your pain level.
+            </p>
+          </div>
         </article>
-      </section>
+      </div>
 
-      {error ? <p className="error">{error}</p> : null}
-
-      <section className="chart-card">
-        <div className="chart-header">
-          <h2>Today’s steps</h2>
-          <p>A first Garmin signal to compare with symptom days.</p>
-        </div>
-        <div className="chart-frame">
-          <ResponsiveContainer>
-            <BarChart data={steps}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#d7e0dc" />
-              <XAxis dataKey="calendarDate" />
-              <YAxis />
-              <Tooltip />
-              <Bar dataKey="totalSteps" fill="#3d6b63" name="Steps" />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </section>
-
-      <section className="focus-grid">
-        <article>
-          <h2>Chronic migraine</h2>
-          <p>Log attack days and compare them with sleep, steps, and stress.</p>
+      <div className="grid gap-4 min-[901px]:grid-cols-2">
+        <article className="rounded-[18px] border border-[var(--line)] bg-white p-5 shadow-[var(--shadow)]">
+          <div className="mb-3.5 flex items-start justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-[680]">Last night's sleep</h2>
+              <p className="mt-1 text-xs text-[var(--muted)]">Wearable estimates pending</p>
+            </div>
+            <Link to="/sleep" className="text-[13px] font-[650] text-[var(--green)]">
+              Sleep details →
+            </Link>
+          </div>
+          <div className="mt-4 flex h-[17px] gap-1 overflow-hidden rounded-[5px] bg-[#edf1ed]">
+            <span className="w-1/4 bg-[#d7e3db]" />
+            <span className="w-1/4 bg-[#d7e3db]" />
+            <span className="w-1/4 bg-[#d7e3db]" />
+            <span className="w-1/4 bg-[#d7e3db]" />
+          </div>
+          <div className="mt-2.5 grid grid-cols-2 gap-2 min-[511px]:grid-cols-4">
+            {["Deep", "Light", "REM", "Awake"].map((label) => (
+              <div key={label} className="text-[11px] text-[var(--muted)]">
+                {label}
+                <strong className="block text-xs text-[var(--ink)]">—</strong>
+              </div>
+            ))}
+          </div>
         </article>
-        <article>
-          <h2>NDPH</h2>
-          <p>
-            Follow daily headache burden against recovery and activity trends.
+        <article className="rounded-[18px] border border-[var(--line)] bg-white p-5 shadow-[var(--shadow)]">
+          <div className="mb-3.5 flex items-start justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-[680]">Daily functioning</h2>
+              <p className="mt-1 text-xs text-[var(--muted)]">
+                Self-reported quality of life, independent of pain.
+              </p>
+            </div>
+            <Link to="/journal" className="text-[13px] font-[650] text-[var(--green)]">
+              See journal →
+            </Link>
+          </div>
+          <div className="my-4 flex items-center gap-3">
+            <span className="grid h-11 w-11 place-items-center rounded-[13px] bg-[var(--sage)] text-[22px] text-[var(--green)]">
+              ↗
+            </span>
+            <div>
+              <strong className="text-xl tracking-[-0.04em]">— / 10</strong>
+              <p className="text-xs text-[var(--muted)]">Latest ability to participate in daily activities</p>
+            </div>
+          </div>
+          <p className="border-t border-[#e9eee9] pt-2.5 text-[11px] text-[var(--muted)]">
+            A difficult day is still part of the journey.
           </p>
         </article>
-        <article>
-          <h2>Other neurological conditions</h2>
-          <p>Keep one timeline for symptoms and wearable stats.</p>
-        </article>
-      </section>
-
-      <p className="disclaimer">
-        StillForward is a personal tracking tool. It does not diagnose or treat
-        medical conditions.
-      </p>
-    </main>
+      </div>
+    </>
   );
 }

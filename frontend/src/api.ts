@@ -1,4 +1,3 @@
-// frontend/api.ts
 import axios from "axios";
 
 const api = axios.create({
@@ -15,7 +14,7 @@ export interface WalkData {
   totalDistance?: number;
 }
 
-function today(): string {
+export function todayLocal(): string {
   const now = new Date();
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, "0");
@@ -23,13 +22,28 @@ function today(): string {
   return `${year}-${month}-${day}`;
 }
 
-export const getWalkData = async (): Promise<WalkData[]> => {
-  const date = today();
-  console.log(date);
+export function daysAgoLocal(days: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() - days);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export async function getSteps(
+  startDate: string,
+  endDate: string,
+): Promise<WalkData[]> {
   const response = await api.get("/api/personal/steps", {
-    params: { start_date: date, end_date: date },
+    params: { start_date: startDate, end_date: endDate },
   });
   return response.data;
+}
+
+export const getWalkData = async (): Promise<WalkData[]> => {
+  const date = todayLocal();
+  return getSteps(date, date);
 };
 
 export interface SleepData {

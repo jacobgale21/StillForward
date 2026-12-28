@@ -1,0 +1,119 @@
+:root {
+  --bg: #f4f6f3;
+  --paper: #fff;
+  --ink: #23352e;
+  --muted: #60716a;
+  --green: #28634f;
+  --deep: #234f40;
+  --sage: #e4efe6;
+  --line: #e0e7e1;
+  --plum: #886383;
+  --purple: #eee8f0;
+  --gold: #a67945;
+  --shadow: 0 5px 24px #25443609;
+  --radius: 18px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #367e65;
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.035em;
+}
+
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  background: var(--deep);
+  position: relative;
+  overflow: hidden;
+  flex: none;
+}
+
+.brand-mark::before,
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  height: 15px;
+  width: 15px;
+  border: 2px solid #dfeee2;
+  border-top: 0;
+  border-left: 0;
+  transform: rotate(-45deg);
+  top: 8px;
+}
+
+.brand-mark::before {
+  left: 4px;
+}
+
+.brand-mark::after {
+  left: 11px;
+  opacity: 0.6;
+}
+
+.hero-panel::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  right: -110px;
+  top: -165px;
+  width: 360px;
+  height: 360px;
+  border: 1px solid #d9eed420;
+  box-shadow: 0 0 0 35px #e2f4de0a, 0 0 0 70px #e2f4de08;
+  border-radius: 50%;
+  z-index: -1;
+}
+
+dialog::backdrop {
+  background: #1f382c75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

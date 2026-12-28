@@ -19,5 +19,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "App.tsx", "pages", "src/api.ts"]
+  "include": ["src", "App.tsx", "pages"]
 }

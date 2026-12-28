@@ -1,0 +1,65 @@
+import { Link } from "react-router";
+import MetricCard from "../src/components/MetricCard.tsx";
+import PageIntro from "../src/components/PageIntro.tsx";
+
+export default function SleepPage() {
+  return (
+    <>
+      <PageIntro
+        title="Sleep & recovery"
+        subtitle="Explore how your nights vary over time."
+        action={
+          <Link
+            to="/timeline"
+            className="rounded-[10px] border border-[var(--line)] bg-white px-4 py-2.5 text-[13px] font-[650] text-[var(--deep)]"
+          >
+            Compare symptoms →
+          </Link>
+        }
+      />
+      <div className="mb-5 grid grid-cols-2 gap-3.5 min-[901px]:grid-cols-4">
+        <MetricCard label="Sleep duration" value="—" foot="Last night" icon="☾" />
+        <MetricCard label="Sleep score" value="—" foot="Wearable estimate" icon="☾" />
+        <MetricCard label="Overnight HRV" value="—" foot="Last night" icon="∿" />
+        <MetricCard label="Awake duration" value="—" foot="Recorded sleep window" icon="☾" />
+      </div>
+      <div className="mb-4 grid gap-4 min-[901px]:grid-cols-2">
+        <article className="rounded-[18px] border border-[var(--line)] bg-white p-5 shadow-[var(--shadow)]">
+          <h2 className="text-lg font-[680]">Sleep stage estimates</h2>
+          <p className="mt-1 text-xs text-[var(--muted)]">Last night · times pending</p>
+          <div className="mt-4 grid grid-cols-2 gap-2 min-[511px]:grid-cols-4">
+            {["Deep", "Light", "REM", "Awake"].map((label) => (
+              <div key={label} className="text-[11px] text-[var(--muted)]">
+                {label}
+                <strong className="block text-xs text-[var(--ink)]">—</strong>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 border-t border-[#e9eee9] pt-2.5 text-[11px] text-[var(--muted)]">
+            Consumer wearables estimate stages; they are not clinical sleep studies.
+          </p>
+        </article>
+        <article className="rounded-[18px] border border-[var(--line)] bg-white p-5 shadow-[var(--shadow)]">
+          <h2 className="text-lg font-[680]">Sleep consistency</h2>
+          <p className="mt-1 text-xs text-[var(--muted)]">Calculated after sleep history is connected.</p>
+          <div className="mt-4 grid grid-cols-2 gap-3.5">
+            <div>
+              <div className="text-[27px] font-bold">—</div>
+              <div className="text-[var(--muted)]">Average duration</div>
+            </div>
+            <div>
+              <div className="text-[27px] font-bold">—</div>
+              <div className="text-[var(--muted)]">Duration variability</div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <article className="rounded-[18px] border border-[var(--line)] bg-white p-5 shadow-[var(--shadow)]">
+        <h2 className="text-lg font-[680]">Sleep duration & headache severity</h2>
+        <div className="mt-4 grid h-[250px] place-items-center rounded-xl border border-dashed border-[var(--line)] text-sm text-[var(--muted)]">
+          Sleep and symptom series are not connected yet.
+        </div>
+      </article>
+    </>
+  );
+}
