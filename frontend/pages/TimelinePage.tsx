@@ -1,17 +1,34 @@
 import { useState } from "react";
 import PageIntro from "../src/components/PageIntro.tsx";
 import MetricChart from "../src/components/MetricChart.tsx";
-import { useStepRange } from "../src/hooks/useSteps.ts";
+import { useSummaryRange } from "../src/hooks/useSummary.ts";
 import { useAppOutlet } from "../src/layout/outlet.ts";
+import { formatSleepDuration } from "../src/helper.ts";
 
 export default function TimelinePage() {
   const { openLog } = useAppOutlet();
   const [range, setRange] = useState(7);
-  const { steps, error, loading } = useStepRange(range);
-  const stepPoints = steps.map((day) => ({
-    calendarDate: day.calendarDate,
-    value: day.totalSteps,
+  const { summary, sleep, error, loading } = useSummaryRange(range);
+
+  const sleepByDate = new Map(
+    sleep.map((night) => [night.calendarDate, night]),
+  );
+
+  const rows = summary.map((day) => {
+    const night = sleepByDate.get(day.calendarDate);
+    return {
+      calendarDate: day.calendarDate,
+      steps: day.steps,
+      sleepSeconds: night?.sleepSeconds ?? null,
+      restingHeartRate: day.restingHeartRate,
+      avgStress: day.avgStress,
+    };
+  });
+  const stepPoints = rows.map((row) => ({
+    calendarDate: row.calendarDate,
+    value: row.steps,
   }));
+
   return (
     <>
       <PageIntro
@@ -84,7 +101,7 @@ export default function TimelinePage() {
                     Loading steps…
                   </td>
                 </tr>
-              ) : steps.length === 0 ? (
+              ) : stepPoints?.length === 0 ? (
                 <tr>
                   <td
                     colSpan={6}
@@ -94,16 +111,18 @@ export default function TimelinePage() {
                   </td>
                 </tr>
               ) : (
-                [...steps].reverse().map((row) => (
+                [...rows].reverse().map((row) => (
                   <tr
                     key={row.calendarDate}
                     className="border-b border-[#e6ebe7] text-xs"
                   >
                     <td className="px-3 py-2.5">{row.calendarDate}</td>
-                    <td className="px-3 py-2.5">—</td>
+                    <td className="px-3 py-2.5">
+                      {formatSleepDuration(row.sleepSeconds)}
+                    </td>
                     <td className="px-3 py-2.5">—</td>
                     <td className="px-3 py-2.5">
-                      {row.totalSteps.toLocaleString()}
+                      {row.steps?.toLocaleString() ?? "—"}
                     </td>
                     <td className="px-3 py-2.5">—</td>
                     <td className="px-3 py-2.5">—</td>

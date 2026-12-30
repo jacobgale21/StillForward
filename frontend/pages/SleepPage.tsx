@@ -3,7 +3,12 @@ import MetricCard from "../src/components/MetricCard.tsx";
 import PageIntro from "../src/components/PageIntro.tsx";
 import { useTodaySleep } from "../src/hooks/useSleep.ts";
 import { formatSleepDuration } from "../src/helper.ts";
+import { useSleepRange } from "../src/hooks/useSleep.ts";
+import { useState } from "react";
+import MetricChart from "../src/components/MetricChart.tsx";
 export default function SleepPage() {
+  const [range, setRange] = useState(7);
+  const sleepHistory = useSleepRange(range);
   const {
     sleep,
     sleepToday,
@@ -16,6 +21,10 @@ export default function SleepPage() {
     { label: "REM", seconds: sleep?.remSleepSeconds ?? null },
     { label: "Awake", seconds: sleep?.awakeCount ?? null },
   ];
+  const sleepPoints = sleepHistory?.sleep?.map((day) => ({
+    calendarDate: day.calendarDate,
+    value: day.sleepSeconds === null ? null : day.sleepSeconds / 3600,
+  }));
   if (sleepLoading) {
     return (
       <>
@@ -127,9 +136,13 @@ export default function SleepPage() {
         <h2 className="text-lg font-[680]">
           Sleep duration & headache severity
         </h2>
-        <div className="mt-4 grid h-[250px] place-items-center rounded-xl border border-dashed border-[var(--line)] text-sm text-[var(--muted)]">
-          Sleep and symptom series are not connected yet.
-        </div>
+        <MetricChart
+          data={sleepPoints}
+          name="Sleep duration"
+          unit="h"
+          height={250}
+          loading={sleepLoading}
+        />
       </article>
     </>
   );

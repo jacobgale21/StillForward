@@ -2,7 +2,6 @@ import { Link } from "react-router";
 import MetricCard from "../src/components/MetricCard.tsx";
 import PageIntro from "../src/components/PageIntro.tsx";
 import MetricChart from "../src/components/MetricChart.tsx";
-import { useStepRange, useTodaySteps } from "../src/hooks/useSteps.ts";
 import { useSummaryRange, useTodaySummary } from "../src/hooks/useSummary.ts";
 import { useSleepRange, useTodaySleep } from "../src/hooks/useSleep.ts";
 import { useAppOutlet } from "../src/layout/outlet.ts";
@@ -10,10 +9,9 @@ import { useState } from "react";
 import { formatSleepDuration } from "../src/helper.ts";
 export default function HomePage() {
   const { openLog } = useAppOutlet();
-  const { todaySteps, error, loading } = useTodaySteps();
   const [range, setRange] = useState(7);
   const [metric, setMetric] = useState("steps");
-  const history = useStepRange(range);
+  const history = useSummaryRange(range);
   const {
     summary,
     error: summaryError,
@@ -124,13 +122,13 @@ export default function HomePage() {
         <MetricCard
           label="Steps today"
           value={
-            loading
+            summaryLoading
               ? "…"
-              : todaySteps === null
+              : summary?.steps === null
                 ? "—"
-                : todaySteps.toLocaleString()
+                : (summary?.steps?.toLocaleString() ?? "—")
           }
-          foot={error ?? "Recorded activity, not a target"}
+          foot={summaryError ?? "Recorded activity, not a target"}
           icon="↗"
           tone="gold"
         />

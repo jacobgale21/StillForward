@@ -1,8 +1,8 @@
 import PageIntro from "../src/components/PageIntro.tsx";
-import { useTodaySteps } from "../src/hooks/useSteps.ts";
+import { useSummaryRange } from "../src/hooks/useSummary.ts";
 
 export default function ReportsPage() {
-  const { todaySteps, loading } = useTodaySteps();
+  const { summary, loading } = useSummaryRange(7);
 
   return (
     <>
@@ -23,12 +23,18 @@ export default function ReportsPage() {
         <article className="rounded-[18px] border border-[var(--line)] bg-white p-5 shadow-[var(--shadow)]">
           <h2 className="text-lg font-[680]">Symptom summary</h2>
           <div className="my-2 text-[27px] font-bold">—</div>
-          <p className="text-[var(--muted)]">Average recorded headache severity</p>
+          <p className="text-[var(--muted)]">
+            Average recorded headache severity
+          </p>
         </article>
         <article className="rounded-[18px] border border-[var(--line)] bg-white p-5 shadow-[var(--shadow)]">
           <h2 className="text-lg font-[680]">Activity summary</h2>
           <div className="my-2 text-[27px] font-bold">
-            {loading ? "…" : todaySteps === null ? "—" : todaySteps.toLocaleString()}
+            {loading
+              ? "…"
+              : summary[0].steps === null
+                ? "—"
+                : summary[0].steps.toLocaleString()}
           </div>
           <p className="text-[var(--muted)]">Steps recorded today</p>
         </article>
@@ -49,7 +55,8 @@ export default function ReportsPage() {
           ))}
         </ul>
         <p className="mt-3 text-[11px] text-[var(--muted)]">
-          This report summarizes observations, not a diagnosis or medical advice.
+          This report summarizes observations, not a diagnosis or medical
+          advice.
         </p>
       </article>
     </>

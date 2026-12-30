@@ -7,13 +7,6 @@ const api = axios.create({
   },
 });
 
-export interface WalkData {
-  calendarDate: string;
-  totalSteps: number;
-  stepGoal?: number;
-  totalDistance?: number;
-}
-
 export interface DailySummary {
   calendarDate: string;
   steps: number | null;
@@ -58,18 +51,6 @@ export function daysAgoLocal(days: number): string {
   return `${year}-${month}-${day}`;
 }
 
-export async function getSteps(
-  startDate: string,
-  endDate: string,
-): Promise<WalkData[]> {
-  return cached(`steps:${startDate}:${endDate}`, async () => {
-    const response = await api.get("/api/personal/steps", {
-      params: { start_date: startDate, end_date: endDate },
-    });
-    return response.data;
-  });
-}
-
 export async function getSummary(
   startDate: string,
   endDate: string,
@@ -81,10 +62,5 @@ export async function getSummary(
     return response.data;
   });
 }
-
-export const getWalkData = async (): Promise<WalkData[]> => {
-  const date = todayLocal();
-  return getSteps(date, date);
-};
 
 export default api;
