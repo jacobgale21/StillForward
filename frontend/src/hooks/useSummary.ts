@@ -43,7 +43,7 @@ export function useTodaySummary() {
   };
 }
 
-export function useStepRange(rangeDays: number) {
+export function useSummaryRange(rangeDays: number) {
   const [summary, setSummary] = useState<DailySummary[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import PageIntro from "../src/components/PageIntro.tsx";
-import StepsChart from "../src/components/StepsChart.tsx";
+import MetricChart from "../src/components/MetricChart.tsx";
 import { useStepRange } from "../src/hooks/useSteps.ts";
 import { useAppOutlet } from "../src/layout/outlet.ts";
 
@@ -8,7 +8,10 @@ export default function TimelinePage() {
   const { openLog } = useAppOutlet();
   const [range, setRange] = useState(7);
   const { steps, error, loading } = useStepRange(range);
-
+  const stepPoints = steps.map((day) => ({
+    calendarDate: day.calendarDate,
+    value: day.totalSteps,
+  }));
   return (
     <>
       <PageIntro
@@ -27,7 +30,8 @@ export default function TimelinePage() {
       <article className="mb-4 rounded-[18px] border border-[var(--line)] bg-white p-5 shadow-[var(--shadow)]">
         <h2 className="text-lg font-[680]">Daily comparison</h2>
         <p className="mt-1 text-xs text-[var(--muted)]">
-          Step counts come from Garmin. Sleep, HRV, and headache values remain placeholders.
+          Step counts come from Garmin. Sleep, HRV, and headache values remain
+          placeholders.
         </p>
         <div className="my-3 flex flex-wrap gap-1.5">
           {[7, 14, 30].map((value) => (
@@ -45,8 +49,16 @@ export default function TimelinePage() {
             </button>
           ))}
         </div>
-        <StepsChart steps={steps} height={290} loading={loading} />
-        {error ? <p className="mt-2 text-xs text-[var(--muted)]">{error}</p> : null}
+        <MetricChart
+          data={stepPoints}
+          name="Steps"
+          unit=""
+          height={290}
+          loading={loading}
+        />
+        {error ? (
+          <p className="mt-2 text-xs text-[var(--muted)]">{error}</p>
+        ) : null}
       </article>
       <article className="rounded-[18px] border border-[var(--line)] bg-white p-5 shadow-[var(--shadow)]">
         <h2 className="text-lg font-[680]">Recorded measurements</h2>
@@ -65,23 +77,34 @@ export default function TimelinePage() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-3 py-7 text-center text-[var(--muted)]">
+                  <td
+                    colSpan={6}
+                    className="px-3 py-7 text-center text-[var(--muted)]"
+                  >
                     Loading steps…
                   </td>
                 </tr>
               ) : steps.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-3 py-7 text-center text-[var(--muted)]">
+                  <td
+                    colSpan={6}
+                    className="px-3 py-7 text-center text-[var(--muted)]"
+                  >
                     No recorded measurements for this range yet.
                   </td>
                 </tr>
               ) : (
                 [...steps].reverse().map((row) => (
-                  <tr key={row.calendarDate} className="border-b border-[#e6ebe7] text-xs">
+                  <tr
+                    key={row.calendarDate}
+                    className="border-b border-[#e6ebe7] text-xs"
+                  >
                     <td className="px-3 py-2.5">{row.calendarDate}</td>
                     <td className="px-3 py-2.5">—</td>
                     <td className="px-3 py-2.5">—</td>
-                    <td className="px-3 py-2.5">{row.totalSteps.toLocaleString()}</td>
+                    <td className="px-3 py-2.5">
+                      {row.totalSteps.toLocaleString()}
+                    </td>
                     <td className="px-3 py-2.5">—</td>
                     <td className="px-3 py-2.5">—</td>
                   </tr>

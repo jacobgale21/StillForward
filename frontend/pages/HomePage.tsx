@@ -1,10 +1,10 @@
 import { Link } from "react-router";
 import MetricCard from "../src/components/MetricCard.tsx";
 import PageIntro from "../src/components/PageIntro.tsx";
-import StepsChart from "../src/components/StepsChart.tsx";
+import MetricChart from "../src/components/MetricChart.tsx";
 import { useStepRange, useTodaySteps } from "../src/hooks/useSteps.ts";
-import { useTodaySummary } from "../src/hooks/useSummary.ts";
-import { useTodaySleep } from "../src/hooks/useSleep.ts";
+import { useSummaryRange, useTodaySummary } from "../src/hooks/useSummary.ts";
+import { useSleepRange, useTodaySleep } from "../src/hooks/useSleep.ts";
 import { useAppOutlet } from "../src/layout/outlet.ts";
 import { useState } from "react";
 import { formatSleepDuration } from "../src/helper.ts";
@@ -25,13 +25,36 @@ export default function HomePage() {
     error: sleepError,
     loading: sleepLoading,
   } = useTodaySleep();
-
+  const summaryHistory = useSummaryRange(range);
+  const sleepHistory = useSleepRange(range);
   const sleepStages = [
     { label: "Deep", seconds: sleep?.deepSleepSeconds ?? null },
     { label: "Light", seconds: sleep?.lightSleepSeconds ?? null },
     { label: "REM", seconds: sleep?.remSleepSeconds ?? null },
     { label: "Awake", seconds: sleep?.awakeCount ?? null },
   ];
+
+  const stepPoints = summaryHistory?.summary.map((day) => ({
+    calendarDate: day.calendarDate,
+    value: day.steps ?? null,
+  }));
+
+  const sleepPoints = sleepHistory?.sleep?.map((day) => ({
+    calendarDate: day.calendarDate,
+    value: day.sleepSeconds === null ? null : day.sleepSeconds / 3600,
+  }));
+
+  const stressPoints = summaryHistory?.summary?.map((day) => ({
+    calendarDate: day.calendarDate,
+    value: day.avgStress,
+  }));
+
+  const chart =
+    metric === "sleep"
+      ? { data: sleepPoints, name: "Sleep duration", unit: "h" }
+      : metric === "stress"
+        ? { data: stressPoints, name: "Average stress", unit: "" }
+        : { data: stepPoints, name: "Steps", unit: "" };
   return (
     <>
       <PageIntro
@@ -88,22 +111,14 @@ export default function HomePage() {
         />
         <MetricCard
           label="Sleep duration"
-          value={sleepToday === null ? "—" : sleepToday.toLocaleString()}
+          value={sleepToday === null ? "—" : formatSleepDuration(sleepToday)}
           foot="Last night · score pending"
           icon="☾"
         />
         <MetricCard
-          label="Overnight HRV"
-          value={
-            <>
-              —
-              <small className="text-[15px] font-[550] tracking-normal text-[var(--muted)]">
-                {" "}
-                ms
-              </small>
-            </>
-          }
-          foot="Personal average pending"
+          label="Average Stress"
+          value={summary?.avgStress ?? "—"}
+          foot="out of 100"
           icon="∿"
         />
         <MetricCard
@@ -164,18 +179,17 @@ export default function HomePage() {
               aria-label="Compare metric"
             >
               <option value="sleep">Sleep duration</option>
-              <option value="hrv">Overnight HRV</option>
+              <option value="stress">Average stress</option>
               <option value="steps">Daily steps</option>
             </select>
           </div>
-          {metric === "steps" ? (
-            <StepsChart steps={history.steps} loading={history.loading} />
-          ) : (
-            <div className="grid h-[220px] place-items-center rounded-xl border border-dashed border-[var(--line)] text-sm text-[var(--muted)]">
-              {metric === "sleep" ? "Sleep duration" : "Overnight HRV"} is not
-              connected yet.
-            </div>
-          )}
+
+          <MetricChart
+            data={chart.data}
+            name={chart.name}
+            unit={chart.unit}
+            loading={history.loading}
+          />
           {history.error ? (
             <p className="mt-2 text-xs text-[var(--muted)]">{history.error}</p>
           ) : null}

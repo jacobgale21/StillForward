@@ -4,3 +4,8 @@ export function formatSleepDuration(seconds: number | null): string {
   const minutes = Math.floor((seconds % 3600) / 60);
   return `${hours}h ${minutes}m`;
 }
+
+export interface MetricPoint {
+  calendarDate: string;
+  value: number | null;
+}
