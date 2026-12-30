@@ -1,8 +1,47 @@
 import { Link } from "react-router";
 import MetricCard from "../src/components/MetricCard.tsx";
 import PageIntro from "../src/components/PageIntro.tsx";
-
+import { useTodaySleep } from "../src/hooks/useSleep.ts";
+import { formatSleepDuration } from "../src/helper.ts";
 export default function SleepPage() {
+  const {
+    sleep,
+    sleepToday,
+    error: sleepError,
+    loading: sleepLoading,
+  } = useTodaySleep();
+  const sleepStages = [
+    { label: "Deep", seconds: sleep?.deepSleepSeconds ?? null },
+    { label: "Light", seconds: sleep?.lightSleepSeconds ?? null },
+    { label: "REM", seconds: sleep?.remSleepSeconds ?? null },
+    { label: "Awake", seconds: sleep?.awakeCount ?? null },
+  ];
+  if (sleepLoading) {
+    return (
+      <>
+        <PageIntro
+          title="Sleep & recovery"
+          subtitle="Explore how your nights vary over time."
+        />
+        <div className="grid h-[280px] place-items-center rounded-[18px] border border-dashed border-[var(--line)] bg-white text-sm text-[var(--muted)]">
+          Loading sleep…
+        </div>
+      </>
+    );
+  }
+  if (sleepError) {
+    return (
+      <>
+        <PageIntro
+          title="Sleep & recovery"
+          subtitle="Explore how your nights vary over time."
+        />
+        <div className="grid h-[280px] place-items-center rounded-[18px] border border-dashed border-[var(--line)] bg-white px-6 text-center text-sm text-[var(--muted)]">
+          {sleepError}
+        </div>
+      </>
+    );
+  }
   return (
     <>
       <PageIntro
@@ -18,30 +57,60 @@ export default function SleepPage() {
         }
       />
       <div className="mb-5 grid grid-cols-2 gap-3.5 min-[901px]:grid-cols-4">
-        <MetricCard label="Sleep duration" value="—" foot="Last night" icon="☾" />
-        <MetricCard label="Sleep score" value="—" foot="Wearable estimate" icon="☾" />
-        <MetricCard label="Overnight HRV" value="—" foot="Last night" icon="∿" />
-        <MetricCard label="Awake duration" value="—" foot="Recorded sleep window" icon="☾" />
+        <MetricCard
+          label="Sleep duration"
+          value={sleepToday === null ? "—" : formatSleepDuration(sleepToday)}
+          foot="Last night"
+          icon="☾"
+        />
+        <MetricCard
+          label="Sleep score"
+          value={sleep?.overallSleepQuality ?? "—"}
+          foot="Wearable estimate"
+          icon="☾"
+        />
+        <MetricCard
+          label="Average Sleep Stress"
+          value={sleep?.avgSleepStress ?? "—"}
+          foot="Last night"
+          icon="∿"
+        />
+        <MetricCard
+          label="Awake Count"
+          value={sleep?.awakeCount ?? "—"}
+          foot="Recorded sleep window"
+          icon="☾"
+        />
       </div>
       <div className="mb-4 grid gap-4 min-[901px]:grid-cols-2">
         <article className="rounded-[18px] border border-[var(--line)] bg-white p-5 shadow-[var(--shadow)]">
           <h2 className="text-lg font-[680]">Sleep stage estimates</h2>
-          <p className="mt-1 text-xs text-[var(--muted)]">Last night · times pending</p>
+          <p className="mt-1 text-xs text-[var(--muted)]">
+            Last night · times pending
+          </p>
           <div className="mt-4 grid grid-cols-2 gap-2 min-[511px]:grid-cols-4">
-            {["Deep", "Light", "REM", "Awake"].map((label) => (
-              <div key={label} className="text-[11px] text-[var(--muted)]">
-                {label}
-                <strong className="block text-xs text-[var(--ink)]">—</strong>
+            {sleepStages.map((stage) => (
+              <div
+                key={stage.label}
+                className="text-[11px] text-[var(--muted)]"
+              >
+                {stage.label}
+                <strong className="block text-xs text-[var(--ink)]">
+                  {formatSleepDuration(stage.seconds)}
+                </strong>
               </div>
             ))}
           </div>
           <p className="mt-3 border-t border-[#e9eee9] pt-2.5 text-[11px] text-[var(--muted)]">
-            Consumer wearables estimate stages; they are not clinical sleep studies.
+            Consumer wearables estimate stages; they are not clinical sleep
+            studies.
           </p>
         </article>
         <article className="rounded-[18px] border border-[var(--line)] bg-white p-5 shadow-[var(--shadow)]">
           <h2 className="text-lg font-[680]">Sleep consistency</h2>
-          <p className="mt-1 text-xs text-[var(--muted)]">Calculated after sleep history is connected.</p>
+          <p className="mt-1 text-xs text-[var(--muted)]">
+            Calculated after sleep history is connected.
+          </p>
           <div className="mt-4 grid grid-cols-2 gap-3.5">
             <div>
               <div className="text-[27px] font-bold">—</div>
@@ -55,7 +124,9 @@ export default function SleepPage() {
         </article>
       </div>
       <article className="rounded-[18px] border border-[var(--line)] bg-white p-5 shadow-[var(--shadow)]">
-        <h2 className="text-lg font-[680]">Sleep duration & headache severity</h2>
+        <h2 className="text-lg font-[680]">
+          Sleep duration & headache severity
+        </h2>
         <div className="mt-4 grid h-[250px] place-items-center rounded-xl border border-dashed border-[var(--line)] text-sm text-[var(--muted)]">
           Sleep and symptom series are not connected yet.
         </div>

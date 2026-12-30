@@ -1,4 +1,5 @@
-const TTL_MS = 15 * 60 * 1000;
+// Cache for 30 minutes
+const TTL_MS = 30 * 60 * 1000;
 
 interface CacheEntry<T> {
   savedAt: number;

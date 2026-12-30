@@ -3,16 +3,35 @@ import MetricCard from "../src/components/MetricCard.tsx";
 import PageIntro from "../src/components/PageIntro.tsx";
 import StepsChart from "../src/components/StepsChart.tsx";
 import { useStepRange, useTodaySteps } from "../src/hooks/useSteps.ts";
+import { useTodaySummary } from "../src/hooks/useSummary.ts";
+import { useTodaySleep } from "../src/hooks/useSleep.ts";
 import { useAppOutlet } from "../src/layout/outlet.ts";
 import { useState } from "react";
-
+import { formatSleepDuration } from "../src/helper.ts";
 export default function HomePage() {
   const { openLog } = useAppOutlet();
   const { todaySteps, error, loading } = useTodaySteps();
   const [range, setRange] = useState(7);
   const [metric, setMetric] = useState("steps");
   const history = useStepRange(range);
+  const {
+    summary,
+    error: summaryError,
+    loading: summaryLoading,
+  } = useTodaySummary();
+  const {
+    sleep,
+    sleepToday,
+    error: sleepError,
+    loading: sleepLoading,
+  } = useTodaySleep();
 
+  const sleepStages = [
+    { label: "Deep", seconds: sleep?.deepSleepSeconds ?? null },
+    { label: "Light", seconds: sleep?.lightSleepSeconds ?? null },
+    { label: "REM", seconds: sleep?.remSleepSeconds ?? null },
+    { label: "Awake", seconds: sleep?.awakeCount ?? null },
+  ];
   return (
     <>
       <PageIntro
@@ -31,9 +50,12 @@ export default function HomePage() {
 
       <section className="hero-panel relative mb-5 flex flex-col items-start justify-between gap-4 overflow-hidden rounded-[18px] bg-[var(--deep)] px-7 py-6 text-white min-[511px]:flex-row min-[511px]:items-center">
         <div>
-          <h2 className="text-2xl leading-tight font-[580]">Every day is part of your journey.</h2>
+          <h2 className="text-2xl leading-tight font-[580]">
+            Every day is part of your journey.
+          </h2>
           <p className="mt-1.5 max-w-[610px] text-[13px] text-[#d9e9df]">
-            Notice changes in how you feel and what you can do — not just the absence of pain.
+            Notice changes in how you feel and what you can do — not just the
+            absence of pain.
           </p>
         </div>
         <Link
@@ -49,16 +71,24 @@ export default function HomePage() {
           label="Headache severity"
           value={
             <>
-              —<small className="text-[15px] font-[550] tracking-normal text-[var(--muted)]"> / 10</small>
+              —
+              <small className="text-[15px] font-[550] tracking-normal text-[var(--muted)]">
+                {" "}
+                / 10
+              </small>
             </>
           }
-          foot={<span className="font-[650] text-[#745c75]">Placeholder until check-ins are saved</span>}
+          foot={
+            <span className="font-[650] text-[#745c75]">
+              Placeholder until check-ins are saved
+            </span>
+          }
           icon="◉"
           tone="plum"
         />
         <MetricCard
           label="Sleep duration"
-          value="—"
+          value={sleepToday === null ? "—" : sleepToday.toLocaleString()}
           foot="Last night · score pending"
           icon="☾"
         />
@@ -66,7 +96,11 @@ export default function HomePage() {
           label="Overnight HRV"
           value={
             <>
-              —<small className="text-[15px] font-[550] tracking-normal text-[var(--muted)]"> ms</small>
+              —
+              <small className="text-[15px] font-[550] tracking-normal text-[var(--muted)]">
+                {" "}
+                ms
+              </small>
             </>
           }
           foot="Personal average pending"
@@ -74,7 +108,13 @@ export default function HomePage() {
         />
         <MetricCard
           label="Steps today"
-          value={loading ? "…" : todaySteps === null ? "—" : todaySteps.toLocaleString()}
+          value={
+            loading
+              ? "…"
+              : todaySteps === null
+                ? "—"
+                : todaySteps.toLocaleString()
+          }
           foot={error ?? "Recorded activity, not a target"}
           icon="↗"
           tone="gold"
@@ -85,12 +125,18 @@ export default function HomePage() {
         <article className="rounded-[18px] border border-[var(--line)] bg-white p-5 shadow-[var(--shadow)]">
           <div className="mb-3.5 flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-lg font-[680]">How activity and symptoms line up</h2>
+              <h2 className="text-lg font-[680]">
+                How activity and symptoms line up
+              </h2>
               <p className="mt-1 text-xs text-[var(--muted)]">
-                Daily steps are live. Headache severity stays blank until check-ins are stored.
+                Daily steps are live. Headache severity stays blank until
+                check-ins are stored.
               </p>
             </div>
-            <Link to="/timeline" className="text-[13px] font-[650] text-[var(--green)]">
+            <Link
+              to="/timeline"
+              className="text-[13px] font-[650] text-[var(--green)]"
+            >
               View timeline →
             </Link>
           </div>
@@ -126,12 +172,16 @@ export default function HomePage() {
             <StepsChart steps={history.steps} loading={history.loading} />
           ) : (
             <div className="grid h-[220px] place-items-center rounded-xl border border-dashed border-[var(--line)] text-sm text-[var(--muted)]">
-              {metric === "sleep" ? "Sleep duration" : "Overnight HRV"} is not connected yet.
+              {metric === "sleep" ? "Sleep duration" : "Overnight HRV"} is not
+              connected yet.
             </div>
           )}
-          {history.error ? <p className="mt-2 text-xs text-[var(--muted)]">{history.error}</p> : null}
+          {history.error ? (
+            <p className="mt-2 text-xs text-[var(--muted)]">{history.error}</p>
+          ) : null}
           <p className="mt-2.5 border-t border-[#e9eee9] pt-2.5 text-[11px] text-[var(--muted)]">
-            Patterns are exploratory. An association does not establish that sleep or activity caused a symptom change.
+            Patterns are exploratory. An association does not establish that
+            sleep or activity caused a symptom change.
           </p>
         </article>
 
@@ -139,9 +189,14 @@ export default function HomePage() {
           <div className="mb-3.5 flex items-start justify-between gap-4">
             <div>
               <h2 className="text-lg font-[680]">Recent check-ins</h2>
-              <p className="mt-1 text-xs text-[var(--muted)]">Your symptoms, in your own words.</p>
+              <p className="mt-1 text-xs text-[var(--muted)]">
+                Your symptoms, in your own words.
+              </p>
             </div>
-            <Link to="/journal" className="text-[13px] font-[650] text-[var(--green)]">
+            <Link
+              to="/journal"
+              className="text-[13px] font-[650] text-[var(--green)]"
+            >
               View all
             </Link>
           </div>
@@ -156,7 +211,9 @@ export default function HomePage() {
             ＋ Add a check-in
           </button>
           <div className="mt-3 rounded-[13px] border border-[#d9e7db] bg-[#eff5ef] px-3 py-3">
-            <strong className="text-xs text-[var(--deep)]">Progress is more than a number.</strong>
+            <strong className="text-xs text-[var(--deep)]">
+              Progress is more than a number.
+            </strong>
             <p className="mt-1 text-[11px] leading-relaxed text-[#526e59]">
               Track how your day went alongside your pain level.
             </p>
@@ -169,9 +226,14 @@ export default function HomePage() {
           <div className="mb-3.5 flex items-start justify-between gap-4">
             <div>
               <h2 className="text-lg font-[680]">Last night's sleep</h2>
-              <p className="mt-1 text-xs text-[var(--muted)]">Wearable estimates pending</p>
+              <p className="mt-1 text-xs text-[var(--muted)]">
+                Wearable estimates pending
+              </p>
             </div>
-            <Link to="/sleep" className="text-[13px] font-[650] text-[var(--green)]">
+            <Link
+              to="/sleep"
+              className="text-[13px] font-[650] text-[var(--green)]"
+            >
               Sleep details →
             </Link>
           </div>
@@ -182,10 +244,15 @@ export default function HomePage() {
             <span className="w-1/4 bg-[#d7e3db]" />
           </div>
           <div className="mt-2.5 grid grid-cols-2 gap-2 min-[511px]:grid-cols-4">
-            {["Deep", "Light", "REM", "Awake"].map((label) => (
-              <div key={label} className="text-[11px] text-[var(--muted)]">
-                {label}
-                <strong className="block text-xs text-[var(--ink)]">—</strong>
+            {sleepStages.map((stage) => (
+              <div
+                key={stage.label}
+                className="text-[11px] text-[var(--muted)]"
+              >
+                {stage.label}
+                <strong className="block text-xs text-[var(--ink)]">
+                  {formatSleepDuration(stage.seconds)}
+                </strong>
               </div>
             ))}
           </div>
@@ -198,7 +265,10 @@ export default function HomePage() {
                 Self-reported quality of life, independent of pain.
               </p>
             </div>
-            <Link to="/journal" className="text-[13px] font-[650] text-[var(--green)]">
+            <Link
+              to="/journal"
+              className="text-[13px] font-[650] text-[var(--green)]"
+            >
               See journal →
             </Link>
           </div>
@@ -208,7 +278,9 @@ export default function HomePage() {
             </span>
             <div>
               <strong className="text-xl tracking-[-0.04em]">— / 10</strong>
-              <p className="text-xs text-[var(--muted)]">Latest ability to participate in daily activities</p>
+              <p className="text-xs text-[var(--muted)]">
+                Latest ability to participate in daily activities
+              </p>
             </div>
           </div>
           <p className="border-t border-[#e9eee9] pt-2.5 text-[11px] text-[var(--muted)]">
