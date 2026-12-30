@@ -29,7 +29,14 @@ class SleepSummary(BaseModel):
     avg_sleep_stress: float | None = Field(default=None, alias="avgSleepStress")
     overall_sleep_quality: int | None = Field(default=None, alias="overallSleepQuality")
 
+class HRVSummary(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    calendar_date: date = Field(alias="calendarDate")
+    hrv_value: float | None = Field(default=None, alias="hrvValue")
+    feedback: str | None = Field(default=None, alias="feedback")
 
 class PersonalOverview(BaseModel):
     summary: list[DailySummary]
     sleep: list[SleepSummary]
+    hrv: list[HRVSummary]

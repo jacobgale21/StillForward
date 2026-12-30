@@ -5,11 +5,13 @@ import {
   todayLocal,
   type DailySummary,
   type SleepSummary,
+  type HRVSummary,
 } from "../api.ts";
 
 export function useTodaySummary() {
   const [summary, setSummary] = useState<DailySummary | null>(null);
   const [sleep, setSleep] = useState<SleepSummary | null>(null);
+  const [hrv, setHrv] = useState<HRVSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -20,6 +22,7 @@ export function useTodaySummary() {
         if (!cancelled) {
           setSummary(summary.summary[0]);
           setSleep(summary.sleep[0]);
+          setHrv(summary.hrv[0]);
           setError(null);
         }
       })
@@ -42,6 +45,7 @@ export function useTodaySummary() {
   return {
     summary,
     sleep,
+    hrv,
     error,
     loading,
   };
@@ -50,6 +54,7 @@ export function useTodaySummary() {
 export function useSummaryRange(rangeDays: number) {
   const [summary, setSummary] = useState<DailySummary[]>([]);
   const [sleep, setSleep] = useState<SleepSummary[]>([]);
+  const [hrv, setHrv] = useState<HRVSummary[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const cappedRange = Math.min(rangeDays, 28);
@@ -62,6 +67,7 @@ export function useSummaryRange(rangeDays: number) {
         if (!cancelled) {
           setSummary(summary.summary);
           setSleep(summary.sleep);
+          setHrv(summary.hrv);
           setError(null);
         }
       })
@@ -81,5 +87,5 @@ export function useSummaryRange(rangeDays: number) {
     };
   }, [cappedRange]);
 
-  return { summary, sleep, error, loading };
+  return { summary, sleep, hrv, error, loading };
 }

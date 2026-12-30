@@ -3,7 +3,7 @@ import os
 
 from garmin_personal_api import GarminPersonalApiClient, PersonalApiAuthenticator
 
-from app.ingestion.normalizers import normalize_summary, normalize_sleep
+from app.ingestion.normalizers import normalize_summary, normalize_sleep, normalize_hrv
 
 def get_garmin_client() -> GarminPersonalApiClient:
     api_key = os.environ["GARMIN_API_KEY"]
@@ -28,3 +28,13 @@ def get_summary(start_date: str, end_date: str):
     with get_garmin_client() as client:
         payload = client.get_daily_summaries(start_date, end_date)
         return [normalize_summary(day) for day in payload["data"]]
+
+def get_hrv(start_date: str, end_date: str):
+    with get_garmin_client() as client:
+        payload = client.get_daily_hrv_summaries(start_date, end_date) or {}
+        days = payload.get("hrvSummaries", []) if isinstance(payload, dict) else []
+        return [
+            normalize_hrv(day)
+            for day in days
+            if day.get("calendarDate")
+        ]

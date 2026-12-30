@@ -14,6 +14,7 @@ export default function HomePage() {
   const history = useSummaryRange(range);
   const {
     summary,
+    hrv,
     error: summaryError,
     loading: summaryLoading,
   } = useTodaySummary();
@@ -46,6 +47,12 @@ export default function HomePage() {
     calendarDate: day.calendarDate,
     value: day.avgStress,
   }));
+
+  const hrvPoints = summaryHistory?.hrv?.map((day) => ({
+    calendarDate: day.calendarDate,
+    value: day.hrvValue,
+  }));
+  console.log(hrv);
 
   const chart =
     metric === "sleep"
@@ -87,7 +94,7 @@ export default function HomePage() {
         </Link>
       </section>
 
-      <div className="mb-5 grid grid-cols-2 gap-3.5 min-[901px]:grid-cols-4">
+      <div className="mb-5 grid grid-cols-2 gap-3.5 min-[901px]:grid-cols-5">
         <MetricCard
           label="Headache severity"
           value={
@@ -131,6 +138,12 @@ export default function HomePage() {
           foot={summaryError ?? "Recorded activity, not a target"}
           icon="↗"
           tone="gold"
+        />
+        <MetricCard
+          label="HRV"
+          value={hrv?.hrvValue ?? "—"}
+          foot={hrv?.feedback ?? "—"}
+          icon="∿"
         />
       </div>
 

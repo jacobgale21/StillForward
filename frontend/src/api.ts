@@ -29,9 +29,15 @@ export interface SleepSummary {
   overallSleepQuality: number | null;
 }
 
+export interface HRVSummary {
+  calendarDate: string;
+  hrvValue: number | null;
+  feedback: string | null;
+}
 export interface PersonalOverview {
   summary: DailySummary[];
   sleep: SleepSummary[];
+  hrv: HRVSummary[];
 }
 
 export function todayLocal(): string {

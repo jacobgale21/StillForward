@@ -1,4 +1,4 @@
-from schemas import DailySummary, SleepSummary
+from schemas import DailySummary, SleepSummary, HRVSummary
 
 def get_path(record: dict, path: str):
     current = record
@@ -30,4 +30,11 @@ def normalize_sleep(day: dict) -> SleepSummary:
         awakeCount=day.get("awakeCount"),
         avgSleepStress=day.get("avgSleepStress"),
         overallSleepQuality=get_path(day, "sleepScores.overall.value"),
+    )
+
+def normalize_hrv(day: dict) -> HRVSummary:
+    return HRVSummary(
+        calendarDate=day.get("calendarDate"),
+        hrvValue=day.get("lastNightAvg"),
+        feedback=day.get("feedbackPhrase"),
     )
