@@ -3,6 +3,7 @@ import os
 
 from garmin_personal_api import GarminPersonalApiClient, PersonalApiAuthenticator
 
+from app.ingestion.normalizers import normalize_summary, normalize_sleep
 
 def get_garmin_client() -> GarminPersonalApiClient:
     api_key = os.environ["GARMIN_API_KEY"]
@@ -10,11 +11,10 @@ def get_garmin_client() -> GarminPersonalApiClient:
         token = authenticator.obtain_token(api_key)
     return GarminPersonalApiClient(token.access_token)
 
-
 def get_sleep(start_date: str, end_date: str):
     with get_garmin_client() as client:
-        return client.get_daily_sleep_summaries(start_date, end_date)
-
+        payload = client.get_daily_sleep_summaries(start_date, end_date)
+        return [normalize_sleep(day) for day in payload]
 
 def get_steps(start_date: str, end_date: str):
     with get_garmin_client() as client:
@@ -22,4 +22,5 @@ def get_steps(start_date: str, end_date: str):
 
 def get_summary(start_date: str, end_date: str):
     with get_garmin_client() as client:
-        return client.get_daily_summaries(start_date, end_date)
+        payload = client.get_daily_summaries(start_date, end_date)
+        return [normalize_summary(day) for day in payload["data"]]

@@ -1,3 +1,4 @@
+name: stillforward
 services:
   backend:
     build: ./backend

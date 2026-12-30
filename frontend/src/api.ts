@@ -14,6 +14,33 @@ export interface WalkData {
   totalDistance?: number;
 }
 
+export interface DailySummary {
+  calendarDate: string;
+  steps: number | null;
+  distanceMeters: number | null;
+  restingHeartRate: number | null;
+  avgStress: number | null;
+  bodyBattery: number | null;
+  avgRespiration: number | null;
+}
+
+export interface SleepSummary {
+  calendarDate: string;
+  sleepSeconds: number | null;
+  deepSleepSeconds: number | null;
+  lightSleepSeconds: number | null;
+  remSleepSeconds: number | null;
+  unmeasurableSleepSeconds: number | null;
+  awakeCount: number | null;
+  avgSleepStress: number | null;
+  overallSleepQuality: number | null;
+}
+
+export interface PersonalOverview {
+  summary: DailySummary[];
+  sleep: SleepSummary[];
+}
+
 export function todayLocal(): string {
   const now = new Date();
   const year = now.getFullYear();
@@ -41,25 +68,19 @@ export async function getSteps(
   return response.data;
 }
 
+export async function getSummary(
+  startDate: string,
+  endDate: string,
+): Promise<PersonalOverview> {
+  const response = await api.get("/api/personal/summary", {
+    params: { start_date: startDate, end_date: endDate },
+  });
+  return response.data;
+}
+
 export const getWalkData = async (): Promise<WalkData[]> => {
   const date = todayLocal();
   return getSteps(date, date);
 };
-
-export interface SleepData {
-  calendarDate: string;
-  sleepTimeSeconds: number;
-  sleepStartTimestampGMT: number;
-  sleepEndTimestampGMT: number;
-  sleepStartTimestampLocal: number;
-  sleepEndTimestampLocal: number;
-  deepSleepSeconds: number;
-  lightSleepSeconds: number;
-  remSleepSeconds: number;
-  awakeSeconds: number;
-  napTimeSeconds: number;
-  unMeasuredSleepSeconds: number;
-  avgSleepStress: number;
-}
 
 export default api;

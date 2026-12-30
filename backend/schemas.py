@@ -1,22 +1,35 @@
-# backend/app/schemas.py
-from datetime import date, datetime
+# backend/schemas.py
+from datetime import date
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
-class DailyRecordCreate(BaseModel):
-    record_date: date
-    headache_severity: int | None = Field(default=None, ge=0, le=10)
-    condition: str | None = None
-    notes: str | None = None
+class DailySummary(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    calendar_date: date = Field(alias="calendarDate")
     steps: int | None = None
-    sleep_seconds: int | None = None
-    resting_heart_rate: int | None = None
-    avg_stress: float | None = None
+    distance_meters: float | None = Field(default=None, alias="distanceMeters")
+    resting_heart_rate: int | None = Field(default=None, alias="restingHeartRate")
+    avg_stress: float | None = Field(default=None, alias="avgStress")
+    body_battery: int | None = Field(default=None, alias="bodyBattery")
+    avg_respiration: float | None = Field(default=None, alias="avgRespiration")
 
 
-class DailyRecordRead(DailyRecordCreate):
-    model_config = ConfigDict(from_attributes=True)
+class SleepSummary(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
 
-    id: int
-    created_at: datetime
+    calendar_date: date = Field(alias="calendarDate")
+    sleep_seconds: int | None = Field(default=None, alias="sleepSeconds")
+    deep_sleep_seconds: int | None = Field(default=None, alias="deepSleepSeconds")
+    light_sleep_seconds: int | None = Field(default=None, alias="lightSleepSeconds")
+    rem_sleep_seconds: int | None = Field(default=None, alias="remSleepSeconds")
+    unmeasurable_sleep_seconds: int | None = Field(default=None, alias="unmeasurableSleepSeconds")
+    awake_count: int | None = Field(default=None, alias="awakeCount")
+    avg_sleep_stress: float | None = Field(default=None, alias="avgSleepStress")
+    overall_sleep_quality: int | None = Field(default=None, alias="overallSleepQuality")
+
+
+class PersonalOverview(BaseModel):
+    summary: list[DailySummary]
+    sleep: list[SleepSummary]
