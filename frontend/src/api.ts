@@ -1,5 +1,5 @@
 import axios from "axios";
-
+import { cached } from "./cache";
 const api = axios.create({
   baseURL: "",
   headers: {
@@ -62,20 +62,24 @@ export async function getSteps(
   startDate: string,
   endDate: string,
 ): Promise<WalkData[]> {
-  const response = await api.get("/api/personal/steps", {
-    params: { start_date: startDate, end_date: endDate },
+  return cached(`steps:${startDate}:${endDate}`, async () => {
+    const response = await api.get("/api/personal/steps", {
+      params: { start_date: startDate, end_date: endDate },
+    });
+    return response.data;
   });
-  return response.data;
 }
 
 export async function getSummary(
   startDate: string,
   endDate: string,
 ): Promise<PersonalOverview> {
-  const response = await api.get("/api/personal/summary", {
-    params: { start_date: startDate, end_date: endDate },
+  return cached(`summary:${startDate}:${endDate}`, async () => {
+    const response = await api.get("/api/personal/summary", {
+      params: { start_date: startDate, end_date: endDate },
+    });
+    return response.data;
   });
-  return response.data;
 }
 
 export const getWalkData = async (): Promise<WalkData[]> => {
