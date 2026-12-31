@@ -1,5 +1,5 @@
 import axios from "axios";
-import { cached } from "./cache";
+import { cached, clearCache } from "./cache";
 const api = axios.create({
   baseURL: "",
   withCredentials: true,
@@ -97,6 +97,7 @@ export async function register(
 
 export async function logout(): Promise<void> {
   await api.post("/api/auth/logout");
+  clearCache();
 }
 
 export async function getMe(): Promise<UserRead | null> {

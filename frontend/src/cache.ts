@@ -38,3 +38,13 @@ export async function cached<T>(
   localStorage.setItem(key, JSON.stringify(entry));
   return data;
 }
+
+export function clearCache(): void {
+  memory.clear();
+  const keys = Object.keys(localStorage);
+  for (const key of keys) {
+    if (key.startsWith("summary:")) {
+      localStorage.removeItem(key);
+    }
+  }
+}

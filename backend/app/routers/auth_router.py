@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Response, Cookie
 from sqlalchemy.orm import Session
 from schemas import UserCreate, UserRead, UserLogin
 from db import get_db
 from models.user_model import User
-from app.services.auth_services import verify_password, new_session_token, hash_session_token, set_session_cookie, SESSION_DAYS, get_current_user, hash_password
+from app.services.auth_services import verify_password, new_session_token, hash_session_token, set_session_cookie, SESSION_DAYS, get_current_user, hash_password, clear_session_cookie
 from datetime import datetime, timedelta
 from models.session_model import Session
 
@@ -22,7 +22,16 @@ def register(payload: UserCreate, response: Response, db: Session = Depends(get_
     return user
 
 @router.post("/logout")
-def logout(response: Response):
+def logout(
+    response: Response,
+    db: Session = Depends(get_db),
+    stillforward_session: str | None = Cookie(default=None),
+):
+    if stillforward_session:
+        session = db.get(Session, hash_session_token(stillforward_session))
+        if session is not None:
+            db.delete(session)
+            db.commit()
     clear_session_cookie(response)
     return {"message": "Logged out successfully"}
 

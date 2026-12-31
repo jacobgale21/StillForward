@@ -1,4 +1,5 @@
-import { NavLink, Outlet, useLocation } from "react-router";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
+import { logout } from "../api.ts";
 import { useMemo, useState } from "react";
 import LogDialog from "../components/LogDialog.tsx";
 
@@ -32,6 +33,17 @@ export default function AppShell() {
       }),
     [],
   );
+  const navigate = useNavigate();
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await logout();
+    } finally {
+      navigate("/login", { replace: true });
+    }
+  }
 
   return (
     <div className="grid min-h-screen grid-cols-1 min-[901px]:grid-cols-[222px_minmax(0,1fr)]">
@@ -40,6 +52,14 @@ export default function AppShell() {
           <span className="brand-mark" aria-hidden="true" />
           StillForward
         </div>
+        <button
+          type="button"
+          onClick={handleLogout}
+          disabled={loggingOut}
+          className="rounded-[10px] border border-[var(--line)] px-2.5 py-1.5 text-xs font-[650] text-[var(--deep)] hover:bg-[#f0f4ef] disabled:opacity-60"
+        >
+          {loggingOut ? "Signing out…" : "Log out"}
+        </button>
         <nav
           className="flex gap-1 overflow-auto min-[901px]:grid min-[901px]:gap-1.5"
           aria-label="Main navigation"
@@ -57,7 +77,10 @@ export default function AppShell() {
                 }`
               }
             >
-              <span className="w-4 text-center text-[15px] leading-none min-[901px]:w-5 min-[901px]:text-[19px]" aria-hidden="true">
+              <span
+                className="w-4 text-center text-[15px] leading-none min-[901px]:w-5 min-[901px]:text-[19px]"
+                aria-hidden="true"
+              >
                 {item.icon}
               </span>
               {item.label}
@@ -68,12 +91,15 @@ export default function AppShell() {
           <div className="flex items-center gap-2.5 text-xs text-[var(--muted)]">
             <span className="h-2.5 w-2.5 rounded-full bg-[#77a28b]" />
             <div>
-              <strong className="block text-xs text-[var(--ink)]">Garmin Connect</strong>
+              <strong className="block text-xs text-[var(--ink)]">
+                Garmin Connect
+              </strong>
               Live steps, other metrics pending
             </div>
           </div>
           <p className="mt-3.5 text-[11px] leading-relaxed text-[var(--muted)]">
-            StillForward is a personal tracking tool, not a diagnostic or treatment tool.
+            StillForward is a personal tracking tool, not a diagnostic or
+            treatment tool.
           </p>
         </div>
       </aside>
@@ -88,7 +114,9 @@ export default function AppShell() {
               <i className="block h-1.5 w-1.5 rounded-full bg-[#73a085]" />
               Live steps
             </span>
-            <span className="hidden text-xs text-[var(--muted)] min-[901px]:inline">{todayLabel}</span>
+            <span className="hidden text-xs text-[var(--muted)] min-[901px]:inline">
+              {todayLabel}
+            </span>
             <div
               className="hidden h-9 w-9 place-items-center rounded-full bg-[#dce9dd] text-xs font-bold text-[var(--deep)] min-[511px]:grid"
               aria-label="Personal account"
@@ -101,9 +129,10 @@ export default function AppShell() {
         <main className="mx-auto max-w-[1510px] px-4 py-4 min-[901px]:px-8 min-[901px]:pt-6 min-[901px]:pb-9">
           <Outlet context={{ openLog: () => setLogOpen(true) }} />
           <p className="mt-6 text-[11px] leading-relaxed text-[var(--muted)]">
-            StillForward · A personal health tracking app. Symptom, sleep, and pattern
-            values stay as placeholders until those data sources are connected. This
-            tool does not diagnose, predict, or treat medical conditions.
+            StillForward · A personal health tracking app. Symptom, sleep, and
+            pattern values stay as placeholders until those data sources are
+            connected. This tool does not diagnose, predict, or treat medical
+            conditions.
           </p>
         </main>
       </div>
