@@ -8,7 +8,7 @@ import { formatSleepDuration } from "../src/helper.ts";
 export default function TimelinePage() {
   const { openLog } = useAppOutlet();
   const [range, setRange] = useState(7);
-  const { summary, sleep, error, loading } = useSummaryRange(range);
+  const { summary, sleep, hrv, error, loading } = useSummaryRange(range);
 
   const sleepByDate = new Map(
     sleep.map((night) => [night.calendarDate, night]),
@@ -24,6 +24,12 @@ export default function TimelinePage() {
       avgStress: day.avgStress,
     };
   });
+
+  const hrvPoints = hrv.map((day) => ({
+    calendarDate: day.calendarDate,
+    value: day.hrvValue,
+  }));
+
   const stepPoints = rows.map((row) => ({
     calendarDate: row.calendarDate,
     value: row.steps,
@@ -120,7 +126,11 @@ export default function TimelinePage() {
                     <td className="px-3 py-2.5">
                       {formatSleepDuration(row.sleepSeconds)}
                     </td>
-                    <td className="px-3 py-2.5">—</td>
+                    <td className="px-3 py-2.5">
+                      {hrvPoints.find(
+                        (point) => point.calendarDate === row.calendarDate,
+                      )?.value ?? "—"}
+                    </td>
                     <td className="px-3 py-2.5">
                       {row.steps?.toLocaleString() ?? "—"}
                     </td>

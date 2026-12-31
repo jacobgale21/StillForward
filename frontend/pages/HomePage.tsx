@@ -52,14 +52,15 @@ export default function HomePage() {
     calendarDate: day.calendarDate,
     value: day.hrvValue,
   }));
-  console.log(hrv);
 
   const chart =
     metric === "sleep"
       ? { data: sleepPoints, name: "Sleep duration", unit: "h" }
       : metric === "stress"
         ? { data: stressPoints, name: "Average stress", unit: "" }
-        : { data: stepPoints, name: "Steps", unit: "" };
+        : metric === "hrv"
+          ? { data: hrvPoints, name: "HRV", unit: "" }
+          : { data: stepPoints, name: "Steps", unit: "" };
   return (
     <>
       <PageIntro
@@ -117,7 +118,7 @@ export default function HomePage() {
         <MetricCard
           label="Sleep duration"
           value={sleepToday === null ? "—" : formatSleepDuration(sleepToday)}
-          foot="Last night · score pending"
+          foot="Last night"
           icon="☾"
         />
         <MetricCard
@@ -192,6 +193,7 @@ export default function HomePage() {
               <option value="sleep">Sleep duration</option>
               <option value="stress">Average stress</option>
               <option value="steps">Daily steps</option>
+              <option value="hrv">HRV</option>
             </select>
           </div>
 

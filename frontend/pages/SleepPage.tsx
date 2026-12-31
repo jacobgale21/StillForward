@@ -12,6 +12,7 @@ export default function SleepPage() {
   const {
     sleep,
     sleepToday,
+    hrv,
     error: sleepError,
     loading: sleepLoading,
   } = useTodaySleep();
@@ -65,7 +66,7 @@ export default function SleepPage() {
           </Link>
         }
       />
-      <div className="mb-5 grid grid-cols-2 gap-3.5 min-[901px]:grid-cols-4">
+      <div className="mb-5 grid grid-cols-2 gap-3.5 min-[901px]:grid-cols-5">
         <MetricCard
           label="Sleep duration"
           value={sleepToday === null ? "—" : formatSleepDuration(sleepToday)}
@@ -89,6 +90,12 @@ export default function SleepPage() {
           value={sleep?.awakeCount ?? "—"}
           foot="Recorded sleep window"
           icon="☾"
+        />
+        <MetricCard
+          label="HRV"
+          value={hrv?.hrvValue ?? "—"}
+          foot={hrv?.feedback ?? "—"}
+          icon="∿"
         />
       </div>
       <div className="mb-4 grid gap-4 min-[901px]:grid-cols-2">

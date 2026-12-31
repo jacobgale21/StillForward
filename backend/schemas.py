@@ -1,5 +1,5 @@
 # backend/schemas.py
-from datetime import date
+from datetime import datetime, date 
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -40,3 +40,16 @@ class PersonalOverview(BaseModel):
     summary: list[DailySummary]
     sleep: list[SleepSummary]
     hrv: list[HRVSummary]
+
+class UserCreate(BaseModel):
+    email: str
+    password: str
+    display_name: str | None = None
+
+class UserRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    email: str
+    display_name: str | None
+    email_verified: bool
+    created_at: datetime
