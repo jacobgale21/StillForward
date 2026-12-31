@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { useNavigate } from "react-router";
+import { NavLink, useNavigate } from "react-router";
 import axios from "axios";
 import { login } from "../src/api.ts";
 
@@ -81,6 +81,12 @@ export default function LoginPage() {
         >
           {submitting ? "Signing in…" : "Sign in"}
         </button>
+        <NavLink
+          to="/create"
+          className="mt-5 inline-block text-sm text-[var(--muted)] underline"
+        >
+          Don't have an account? Create one
+        </NavLink>
       </form>
     </div>
   );

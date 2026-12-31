@@ -52,14 +52,7 @@ export default function AppShell() {
           <span className="brand-mark" aria-hidden="true" />
           StillForward
         </div>
-        <button
-          type="button"
-          onClick={handleLogout}
-          disabled={loggingOut}
-          className="rounded-[10px] border border-[var(--line)] px-2.5 py-1.5 text-xs font-[650] text-[var(--deep)] hover:bg-[#f0f4ef] disabled:opacity-60"
-        >
-          {loggingOut ? "Signing out…" : "Log out"}
-        </button>
+
         <nav
           className="flex gap-1 overflow-auto min-[901px]:grid min-[901px]:gap-1.5"
           aria-label="Main navigation"
@@ -87,6 +80,14 @@ export default function AppShell() {
             </NavLink>
           ))}
         </nav>
+        <button
+          type="button"
+          onClick={handleLogout}
+          disabled={loggingOut}
+          className="rounded-[10px] border border-[var(--line)] px-2.5 py-1.5 text-xs font-[650] text-[var(--deep)] hover:bg-[#9b3d3d] hover:text-white hover:border-[#9b3d3d] disabled:opacity-60"
+        >
+          {loggingOut ? "Signing out…" : "Log out"}
+        </button>
         <div className="mt-auto hidden px-3 pt-3.5 min-[901px]:block">
           <div className="flex items-center gap-2.5 text-xs text-[var(--muted)]">
             <span className="h-2.5 w-2.5 rounded-full bg-[#77a28b]" />
