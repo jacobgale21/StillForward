@@ -7,6 +7,7 @@ from alembic import context
 from db import Base
 from models.user_model import User
 from models.session_model import Session
+from models.symptoms_model import Symptom
 import os
 
 
