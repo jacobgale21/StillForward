@@ -9,3 +9,4 @@ scipy
 garmin-fit-sdk
 pytest
 garmin-connect-personal-api-python
+pwdlib[argon2]

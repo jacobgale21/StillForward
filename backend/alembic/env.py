@@ -6,6 +6,7 @@ from sqlalchemy import pool
 from alembic import context
 from db import Base
 from models.user_model import User
+from models.session_model import Session
 import os
 
 
