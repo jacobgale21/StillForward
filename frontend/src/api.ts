@@ -2,6 +2,7 @@ import axios from "axios";
 import { cached } from "./cache";
 const api = axios.create({
   baseURL: "",
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
   },
@@ -67,6 +68,47 @@ export async function getSummary(
     });
     return response.data;
   });
+}
+
+export interface UserRead {
+  id: string;
+  email: string;
+  display_name: string | null;
+  email_verified: boolean;
+  created_at: string;
+}
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+}
+
+export async function login(payload: LoginPayload): Promise<UserRead> {
+  const response = await api.post("/api/auth/login", payload);
+  return response.data;
+}
+
+export async function register(
+  payload: LoginPayload & { display_name?: string },
+): Promise<UserRead> {
+  const response = await api.post("/api/auth/register", payload);
+  return response.data;
+}
+
+export async function logout(): Promise<void> {
+  await api.post("/api/auth/logout");
+}
+
+export async function getMe(): Promise<UserRead | null> {
+  try {
+    const response = await api.get("/api/auth/me");
+    return response.data;
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 export default api;

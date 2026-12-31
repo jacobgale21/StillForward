@@ -3,11 +3,12 @@ import os
 from fastapi import FastAPI
 from sqlalchemy import create_engine, text
 from app.routers.personal_router import router as personal_router
-
+from app.routers.auth_router import router as auth_router
 
 app = FastAPI(title="StillForward API")
 
 app.include_router(personal_router)
+app.include_router(auth_router)
 url = os.environ["DATABASE_URL"].replace("postgresql://", "postgresql+psycopg://", 1)
 
 engine = create_engine(

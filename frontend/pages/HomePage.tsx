@@ -72,7 +72,7 @@ export default function HomePage() {
             className="rounded-[10px] bg-[var(--deep)] px-4 py-2.5 text-[13px] font-[650] text-white"
             onClick={openLog}
           >
-            ＋ Log symptoms
+            + Log symptoms
           </button>
         }
       />

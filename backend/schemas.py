@@ -53,3 +53,7 @@ class UserRead(BaseModel):
     display_name: str | None
     email_verified: bool
     created_at: datetime
+
+class UserLogin(BaseModel):
+    email: str
+    password: str

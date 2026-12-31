@@ -6,10 +6,12 @@ import SleepPage from "./pages/SleepPage.tsx";
 import JournalPage from "./pages/JournalPage.tsx";
 import PatternsPage from "./pages/PatternsPage.tsx";
 import ReportsPage from "./pages/ReportsPage.tsx";
+import LoginPage from "./pages/LoginPage.tsx";
 
 export default function App() {
   return (
     <Routes>
+      <Route path="/login" element={<LoginPage />} />
       <Route element={<AppShell />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/timeline" element={<TimelinePage />} />
