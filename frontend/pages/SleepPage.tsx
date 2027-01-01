@@ -1,28 +1,28 @@
 import { Link } from "react-router";
 import MetricCard from "../src/components/MetricCard.tsx";
 import PageIntro from "../src/components/PageIntro.tsx";
-import { useTodaySleep } from "../src/hooks/useSleep.ts";
+import { useTodaySummary } from "../src/hooks/useSummary.ts";
 import { formatSleepDuration } from "../src/helper.ts";
-import { useSleepRange } from "../src/hooks/useSleep.ts";
+import { useSummaryRange } from "../src/hooks/useSummary.ts";
 import { useState } from "react";
 import MetricChart from "../src/components/MetricChart.tsx";
 export default function SleepPage() {
   const [range, setRange] = useState(7);
-  const sleepHistory = useSleepRange(range);
+  const history = useSummaryRange(range);
+  const sleepHistory = history.sleep;
   const {
     sleep,
-    sleepToday,
     hrv,
     error: sleepError,
     loading: sleepLoading,
-  } = useTodaySleep();
+  } = useTodaySummary();
   const sleepStages = [
     { label: "Deep", seconds: sleep?.deepSleepSeconds ?? null },
     { label: "Light", seconds: sleep?.lightSleepSeconds ?? null },
     { label: "REM", seconds: sleep?.remSleepSeconds ?? null },
     { label: "Awake", seconds: sleep?.awakeCount ?? null },
   ];
-  const sleepPoints = sleepHistory?.sleep?.map((day) => ({
+  const sleepPoints = sleepHistory?.map((day) => ({
     calendarDate: day.calendarDate,
     value: day.sleepSeconds === null ? null : day.sleepSeconds / 3600,
   }));
@@ -69,7 +69,11 @@ export default function SleepPage() {
       <div className="mb-5 grid grid-cols-2 gap-3.5 min-[901px]:grid-cols-5">
         <MetricCard
           label="Sleep duration"
-          value={sleepToday === null ? "—" : formatSleepDuration(sleepToday)}
+          value={
+            sleep?.sleepSeconds === null
+              ? "—"
+              : formatSleepDuration(sleep?.sleepSeconds ?? 0)
+          }
           foot="Last night"
           icon="☾"
         />

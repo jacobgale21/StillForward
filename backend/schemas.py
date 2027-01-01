@@ -57,3 +57,17 @@ class UserRead(BaseModel):
 class UserLogin(BaseModel):
     email: str
     password: str
+
+class SymptomCreate(BaseModel):
+    symptom_date: date
+    symptom: str
+    severity: int
+    daily_function: int
+    note: str | None = None
+
+class SymptomRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    logged_on: date
+    symptom: str
+    severity: int

@@ -3,7 +3,6 @@ import MetricCard from "../src/components/MetricCard.tsx";
 import PageIntro from "../src/components/PageIntro.tsx";
 import MetricChart from "../src/components/MetricChart.tsx";
 import { useSummaryRange, useTodaySummary } from "../src/hooks/useSummary.ts";
-import { useSleepRange, useTodaySleep } from "../src/hooks/useSleep.ts";
 import { useAppOutlet } from "../src/layout/outlet.ts";
 import { useState } from "react";
 import { formatSleepDuration } from "../src/helper.ts";
@@ -15,17 +14,14 @@ export default function HomePage() {
   const {
     summary,
     hrv,
+    sleep,
     error: summaryError,
     loading: summaryLoading,
   } = useTodaySummary();
-  const {
-    sleep,
-    sleepToday,
-    error: sleepError,
-    loading: sleepLoading,
-  } = useTodaySleep();
-  const summaryHistory = useSummaryRange(range);
-  const sleepHistory = useSleepRange(range);
+
+  const rangeSleep = history.sleep;
+  const summaryHistory = history.summary;
+  const hrvHistory = history.hrv;
   const sleepStages = [
     { label: "Deep", seconds: sleep?.deepSleepSeconds ?? null },
     { label: "Light", seconds: sleep?.lightSleepSeconds ?? null },
@@ -33,22 +29,22 @@ export default function HomePage() {
     { label: "Awake", seconds: sleep?.awakeCount ?? null },
   ];
 
-  const stepPoints = summaryHistory?.summary.map((day) => ({
+  const stepPoints = summaryHistory?.map((day) => ({
     calendarDate: day.calendarDate,
     value: day.steps ?? null,
   }));
 
-  const sleepPoints = sleepHistory?.sleep?.map((day) => ({
+  const sleepPoints = rangeSleep?.map((day) => ({
     calendarDate: day.calendarDate,
     value: day.sleepSeconds === null ? null : day.sleepSeconds / 3600,
   }));
 
-  const stressPoints = summaryHistory?.summary?.map((day) => ({
+  const stressPoints = summaryHistory?.map((day) => ({
     calendarDate: day.calendarDate,
     value: day.avgStress,
   }));
 
-  const hrvPoints = summaryHistory?.hrv?.map((day) => ({
+  const hrvPoints = hrvHistory?.map((day) => ({
     calendarDate: day.calendarDate,
     value: day.hrvValue,
   }));
@@ -117,7 +113,11 @@ export default function HomePage() {
         />
         <MetricCard
           label="Sleep duration"
-          value={sleepToday === null ? "—" : formatSleepDuration(sleepToday)}
+          value={
+            sleep?.sleepSeconds === null
+              ? "—"
+              : formatSleepDuration(sleep?.sleepSeconds ?? 0)
+          }
           foot="Last night"
           icon="☾"
         />
