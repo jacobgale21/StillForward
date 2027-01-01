@@ -112,4 +112,42 @@ export async function getMe(): Promise<UserRead | null> {
   }
 }
 
+export interface SymptomCreate {
+  symptom_date: string;
+  symptom: string;
+  severity: number;
+  daily_function: number;
+  note?: string | null;
+}
+
+export interface Symptom {
+  id: string;
+  logged_on: string;
+  symptom: string;
+  severity: number;
+  daily_function: number;
+  note: string | null;
+}
+
+export async function createSymptom(payload: SymptomCreate): Promise<Symptom> {
+  const response = await api.post("/api/symptoms/create", payload);
+  return response.data;
+}
+
+export async function getSymptoms(): Promise<Symptom[]> {
+  const response = await api.get("/api/symptoms/get");
+  return response.data;
+}
+
+export async function getSymptomByDate(date: string): Promise<Symptom[]> {
+  const response = await api.get("/api/symptoms/get_by_date", {
+    params: { date },
+  });
+  return response.data;
+}
+
+export async function updateSymptom(symptom: Symptom): Promise<Symptom> {
+  const response = await api.put("/api/symptoms/update", symptom);
+  return response.data;
+}
 export default api;

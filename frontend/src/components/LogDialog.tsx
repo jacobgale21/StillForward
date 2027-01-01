@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { todayLocal } from "../api.ts";
+import { type FormEvent, useState } from "react";
+import axios from "axios";
+import { createSymptom, todayLocal } from "../api.ts";
 
 interface LogDialogProps {
   open: boolean;
@@ -9,9 +10,37 @@ interface LogDialogProps {
 export default function LogDialog({ open, onClose }: LogDialogProps) {
   const [pain, setPain] = useState(0);
   const [dailyFunction, setDailyFunction] = useState(0);
+  const [loggedOn, setLoggedOn] = useState(todayLocal());
+  const [symptom, setSymptom] = useState("Headache");
+  const [note, setNote] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   if (!open) {
     return null;
+  }
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setSaving(true);
+    try {
+      await createSymptom({
+        symptom_date: loggedOn,
+        symptom,
+        severity: pain,
+        daily_function: dailyFunction,
+        note: note.trim() ? note.trim() : null,
+      });
+      onClose();
+    } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.status === 401) {
+        setError("Sign in to save a check-in.");
+      } else {
+        setError("Could not save this check-in.");
+      }
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -19,16 +48,13 @@ export default function LogDialog({ open, onClose }: LogDialogProps) {
       open
       className="w-[calc(100%-30px)] max-w-[510px] rounded-[20px] border border-[var(--line)] bg-[#fcfdfb] p-6 text-[var(--ink)] shadow-[0_15px_60px_#25443630]"
     >
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          onClose();
-        }}
-      >
+      <form onSubmit={handleSubmit}>
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <h2 className="text-2xl font-[650]">How are you feeling?</h2>
-            <p className="mt-1 text-xs text-[var(--muted)]">A quick check-in on your journey.</p>
+            <p className="mt-1 text-xs text-[var(--muted)]">
+              A quick check-in on your journey.
+            </p>
           </div>
           <button
             type="button"
@@ -46,12 +72,18 @@ export default function LogDialog({ open, onClose }: LogDialogProps) {
             <input
               type="date"
               defaultValue={todayLocal()}
+              value={loggedOn}
+              onChange={(event) => setLoggedOn(event.target.value)}
               className="mt-2 w-full rounded-lg border border-[#d8e2d9] bg-white p-2.5"
             />
           </label>
           <label className="block text-[13px] font-[650]">
             Symptom
-            <select className="mt-2 w-full rounded-lg border border-[#d8e2d9] bg-white p-2.5">
+            <select
+              value={symptom}
+              onChange={(event) => setSymptom(event.target.value)}
+              className="mt-2 w-full rounded-lg border border-[#d8e2d9] bg-white p-2.5"
+            >
               <option>Headache</option>
               <option>Migraine</option>
               <option>NDPH</option>
@@ -80,6 +112,8 @@ export default function LogDialog({ open, onClose }: LogDialogProps) {
           <textarea
             placeholder="What stood out about your day?"
             className="mt-2 min-h-[70px] w-full resize-y rounded-lg border border-[#d8e2d9] bg-white p-2.5"
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
           />
         </label>
 
@@ -96,9 +130,10 @@ export default function LogDialog({ open, onClose }: LogDialogProps) {
           </button>
           <button
             type="submit"
+            disabled={saving}
             className="rounded-[10px] bg-[var(--deep)] px-4 py-2.5 text-[13px] font-[650] text-white"
           >
-            Save check-in
+            {saving ? "Saving…" : "Save check-in"}
           </button>
         </div>
       </form>

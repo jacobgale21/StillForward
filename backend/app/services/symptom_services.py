@@ -5,8 +5,6 @@ from fastapi import Depends
 from models.symptoms_model import Symptom
 from models.user_model import User
 from datetime import date
-from fastapi import HTTPException
-
 # service
 def create_symptom(payload: SymptomCreate, db: Session, user: User) -> Symptom:
     row = Symptom(
@@ -22,8 +20,8 @@ def create_symptom(payload: SymptomCreate, db: Session, user: User) -> Symptom:
     db.refresh(row)
     return row
 
-def get_symptoms(user_id: str, db: Session, user: User) -> list[Symptom]:
-    return db.query(Symptom).filter(Symptom.user_id == user_id).all()
+def get_symptoms(db: Session, user: User) -> list[Symptom]:
+    return db.query(Symptom).filter(Symptom.user_id == user.id).all()
 
 def get_symptom(logged_on: date, db: Session, user: User) -> Symptom:
     return db.query(Symptom).filter(Symptom.user_id == user.id, Symptom.logged_on == logged_on).all()
