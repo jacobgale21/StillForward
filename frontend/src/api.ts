@@ -130,24 +130,32 @@ export interface Symptom {
 }
 
 export async function createSymptom(payload: SymptomCreate): Promise<Symptom> {
-  const response = await api.post("/api/symptoms/create", payload);
-  return response.data;
+  return cached(`symptom:${payload.symptom_date}`, async () => {
+    const response = await api.post("/api/symptoms/create", payload);
+    return response.data;
+  });
 }
 
 export async function getSymptoms(): Promise<Symptom[]> {
-  const response = await api.get("/api/symptoms/get");
-  return response.data;
+  return cached(`symptoms`, async () => {
+    const response = await api.get("/api/symptoms/get");
+    return response.data;
+  });
 }
 
 export async function getSymptomByDate(date: string): Promise<Symptom[]> {
-  const response = await api.get("/api/symptoms/get_by_date", {
-    params: { date },
+  return cached(`symptom:${date}`, async () => {
+    const response = await api.get("/api/symptoms/get_by_date", {
+      params: { date },
+    });
+    return response.data;
   });
-  return response.data;
 }
 
 export async function updateSymptom(symptom: Symptom): Promise<Symptom> {
-  const response = await api.put("/api/symptoms/update", symptom);
-  return response.data;
+  return cached(`symptom:${symptom.id}`, async () => {
+    const response = await api.put("/api/symptoms/update", symptom);
+    return response.data;
+  });
 }
 export default api;

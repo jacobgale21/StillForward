@@ -71,3 +71,5 @@ class SymptomRead(BaseModel):
     logged_on: date
     symptom: str
     severity: int
+    daily_function: int
+    note: str | None = None

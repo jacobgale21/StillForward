@@ -21,7 +21,12 @@ def create_symptom(payload: SymptomCreate, db: Session, user: User) -> Symptom:
     return row
 
 def get_symptoms(db: Session, user: User) -> list[Symptom]:
-    return db.query(Symptom).filter(Symptom.user_id == user.id).all()
+    return (
+        db.query(Symptom)
+        .filter(Symptom.user_id == user.id)
+        .order_by(Symptom.logged_on.desc(), Symptom.created_at.desc())
+        .all()
+    )
 
 def get_symptom(logged_on: date, db: Session, user: User) -> Symptom:
     return db.query(Symptom).filter(Symptom.user_id == user.id, Symptom.logged_on == logged_on).all()

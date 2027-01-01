@@ -6,6 +6,7 @@ import { useSummaryRange, useTodaySummary } from "../src/hooks/useSummary.ts";
 import { useAppOutlet } from "../src/layout/outlet.ts";
 import { useState } from "react";
 import { formatSleepDuration } from "../src/helper.ts";
+import { useLatestSymptom } from "../src/hooks/useSymptoms.ts";
 export default function HomePage() {
   const { openLog } = useAppOutlet();
   const [range, setRange] = useState(7);
@@ -22,6 +23,11 @@ export default function HomePage() {
   const rangeSleep = history.sleep;
   const summaryHistory = history.summary;
   const hrvHistory = history.hrv;
+  const { latest } = useLatestSymptom();
+  const functioningLabel =
+    latest?.daily_function === undefined
+      ? "— / 10"
+      : `${latest.daily_function} / 10`;
   const sleepStages = [
     { label: "Deep", seconds: sleep?.deepSleepSeconds ?? null },
     { label: "Light", seconds: sleep?.lightSleepSeconds ?? null },
@@ -227,9 +233,30 @@ export default function HomePage() {
               View all
             </Link>
           </div>
-          <div className="rounded-xl border border-dashed border-[var(--line)] px-4 py-8 text-center text-sm text-[var(--muted)]">
-            No check-ins yet.
-          </div>
+          {latest ? (
+            <div className="rounded-[14px] border border-[#e9eee9] bg-[#fbfcfb] px-4 py-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <strong className="block text-lg font-[700] tracking-[-0.03em] text-[var(--ink)]">
+                    {latest.symptom}
+                  </strong>
+                  <p className="mt-1.5 text-sm text-[var(--muted)]">
+                    {latest.logged_on}
+                  </p>
+                </div>
+                <span className="text-xl font-[750] tracking-[-0.04em] text-[var(--deep)]">
+                  {latest.severity} / 10
+                </span>
+              </div>
+              <p className="mt-3 text-[15px] leading-relaxed text-[var(--ink)]">
+                {latest.note ?? "No note"}
+              </p>
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-[var(--line)] px-4 py-8 text-center text-sm text-[var(--muted)]">
+              No check-ins yet.
+            </div>
+          )}
           <button
             type="button"
             className="mt-3 w-full rounded-[10px] border border-[var(--line)] bg-white px-4 py-2.5 text-[13px] font-[650] text-[var(--deep)]"
@@ -304,7 +331,9 @@ export default function HomePage() {
               ↗
             </span>
             <div>
-              <strong className="text-xl tracking-[-0.04em]">— / 10</strong>
+              <strong className="text-xl tracking-[-0.04em]">
+                {functioningLabel}
+              </strong>
               <p className="text-xs text-[var(--muted)]">
                 Latest ability to participate in daily activities
               </p>
